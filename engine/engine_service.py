@@ -9,6 +9,7 @@ from pathlib import Path
 import chess
 import chess.engine
 
+from app_paths import resource_dir
 from ui.i18n import tr
 
 logger = logging.getLogger(__name__)
@@ -253,8 +254,7 @@ class EngineService:
     @classmethod
     def find_stockfish(cls, lang=None):
         lang = lang or cls.lang
-        project_dir = Path(__file__).resolve().parent.parent
-        stockfish_dir = project_dir / "engine" / "stockfish"
+        stockfish_dir = resource_dir() / "engine" / "stockfish"
         if not stockfish_dir.exists():
             raise FileNotFoundError(
                 tr("err_stockfish_dir", lang, path=stockfish_dir)

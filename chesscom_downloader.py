@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 import chess.pgn
 import requests
 
+from app_paths import writable_dir
 from ui.i18n import tr
 
 logger = logging.getLogger(__name__)
@@ -23,7 +24,7 @@ BASE_URL = "https://api.chess.com/pub"
 
 # محل ذخیره بازی‌ها:
 # ChessAnalyzer/data/games/
-PROJECT_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = writable_dir()
 OUTPUT_DIR = PROJECT_DIR / "data" / "games"
 
 # NOTE: the output directory is created lazily on download, not at import

@@ -10,7 +10,10 @@ env/
 build/
 dist/
 *.exe
-*.spec
+release/
+stockfish_dl/
+stockfish.zip
+ChessAnalyzer-Windows.zip
 
 # App runtime data
 chess_analyzer.log

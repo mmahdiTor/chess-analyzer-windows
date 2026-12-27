@@ -44,7 +44,9 @@ from PySide6.QtGui import (
 # chess_board.py is inside the ui folder.
 # The image folder is located in the main project directory.
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+from app_paths import resource_dir
+
+PROJECT_DIR = resource_dir()
 IMAGE_DIR = PROJECT_DIR / "image"
 
 

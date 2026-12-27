@@ -1,0 +1,106 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      # Stockfish 17.1, AVX2 build: works on Intel Haswell (2013+) /
+      # AMD Zen (2017+) and newer. For very old CPUs without AVX2 use
+      # stockfish-windows-x86-64-sse41-popcnt.zip from the same release.
+      - name: Download Stockfish 17.1 (official release)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/official-stockfish/Stockfish/releases/download/sf_17.1/stockfish-windows-x86-64-avx2.zip"
+          Invoke-WebRequest -Uri $url -OutFile stockfish.zip
+          Expand-Archive stockfish.zip -DestinationPath stockfish_dl
+          $exe = Get-ChildItem stockfish_dl -Recurse -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { throw "Stockfish exe not found in downloaded zip" }
+          New-Item -ItemType Directory -Force engine/stockfish | Out-Null
+          Copy-Item $exe.FullName engine/stockfish/stockfish.exe
+          # Full GPLv3 text shipped with Stockfish -> bundled + artifact
+          $copying = Get-ChildItem stockfish_dl -Recurse -Filter Copying.txt | Select-Object -First 1
+          if ($copying) { Copy-Item $copying.FullName STOCKFISH_LICENSE.txt -Force }
+          & engine/stockfish/stockfish.exe bench 16 1 1 depth 2>&1 | Select-Object -First 3
+
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests
+
+      - name: Build ChessAnalyzer.exe
+        run: python build_windows.py
+
+      # --- Free code signing via SignPath Foundation (open source) ---
+      # Enabled only when the SIGNPATH_ORGANIZATION_ID repository
+      # variable is set (see SIGNING.md). Until then these steps are
+      # skipped and the unsigned exe is packaged as before.
+      - name: Upload unsigned exe for signing
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        id: upload-unsigned-exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessAnalyzer-unsigned
+          path: dist/ChessAnalyzer.exe
+
+      - name: Sign exe with SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'chess-analyzer-windows' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Verify signature and use signed exe
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed -Recurse -Filter ChessAnalyzer.exe | Select-Object -First 1
+          if (-not $signed) { throw "Signed ChessAnalyzer.exe not found in SignPath output" }
+          $sig = Get-AuthenticodeSignature $signed.FullName
+          $sig | Format-List Status, SignerCertificate
+          if ($sig.Status -ne 'Valid') { throw "Authenticode signature is not valid: $($sig.Status)" }
+          Copy-Item $signed.FullName dist/ChessAnalyzer.exe -Force
+
+      - name: Package artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item dist/ChessAnalyzer.exe release/
+          Copy-Item STOCKFISH_LICENSE.txt release/
+          Compress-Archive -Path release/* -DestinationPath ChessAnalyzer-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessAnalyzer-Windows
+          path: ChessAnalyzer-Windows.zip
+
+      - name: Attach to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ChessAnalyzer-Windows.zip

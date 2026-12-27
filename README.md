@@ -45,7 +45,21 @@ English (LTR), switchable live from the sidebar.
 - **Persian / English** — full UI localization with live switching and
   RTL/LTR layouts; the choice is remembered between sessions.
 
-## Install and run
+## Download (Windows exe)
+
+No Python and no separate Stockfish install needed: download
+`ChessAnalyzer-Windows.zip` from the
+[Releases](https://github.com/mmahdiTor/chess-analyzer-windows/releases)
+page (or the **ChessAnalyzer-Windows** artifact of the latest
+[Build Windows](https://github.com/mmahdiTor/chess-analyzer-windows/actions)
+run), unzip it and run `ChessAnalyzer.exe`. Stockfish 17.1 is bundled
+inside. Release builds are code-signed for free by the
+[SignPath Foundation](https://signpath.org/) (publisher shown as
+"SignPath Foundation"); see [SIGNING.md](SIGNING.md). Until signing is
+enabled, Windows SmartScreen may warn on first run: click **More info**
+-> **Run anyway**.
+
+## Install and run (from source)
 
 Requirements: Python 3.10+ and a Stockfish executable.
 
@@ -89,18 +103,20 @@ Errors are logged with tracebacks to `chess_analyzer.log` next to the app.
 
 ## Credits and license
 
+This project's own code is licensed under the [MIT License](LICENSE)
+(copyright © 2026 Gelon).
+
 Chess analysis is powered by [Stockfish](https://stockfishchess.org/),
 the open-source chess engine. Stockfish is licensed under the
 [GNU General Public License v3](https://www.gnu.org/licenses/gpl-3.0.html);
-its source code is available from the Stockfish project. If you
-redistribute a Stockfish binary with this app, you must comply with the
-GPL (including offering the corresponding Stockfish source).
-
-> **License of this project's own code: to be chosen by the project
-> owner.** No license file is included yet — add one (for example MIT
-> or GPL-3.0) before publishing. Note that python-chess is also
-> GPL-3.0-licensed, which affects how a combined distribution may be
-> licensed; check its terms before choosing.
+its source code is available from the Stockfish project. The
+[python-chess](https://github.com/niklasf/python-chess) library is also
+GPL-licensed. These components keep their own licenses — the MIT
+license above covers only this project's code. If you redistribute the
+standalone executable (which bundles Stockfish and python-chess), you
+must comply with the GPL obligations for those components, including
+providing their license texts and offering their corresponding source
+code.
 
 ---
 
@@ -140,7 +156,22 @@ GPL (including offering the corresponding Stockfish source).
 - **فارسی / انگلیسی** — ترجمه کامل رابط کاربری با تعویض زنده و
   چیدمان راست‌به‌چپ/چپ‌به‌راست؛ انتخاب زبان بین اجراها حفظ می‌شود.
 
-### نصب و اجرا
+### دانلود نسخه ویندوز (exe)
+
+بدون نیاز به پایتون و بدون نصب جداگانه Stockfish: فایل
+`ChessAnalyzer-Windows.zip` را از صفحه
+[Releases](https://github.com/mmahdiTor/chess-analyzer-windows/releases)
+دانلود کنید (یا آرتیفکت **ChessAnalyzer-Windows** از آخرین اجرای
+[Build Windows](https://github.com/mmahdiTor/chess-analyzer-windows/actions))،
+از حالت فشرده خارج کنید و `ChessAnalyzer.exe` را اجرا کنید. Stockfish
+نسخه 17.1 داخل برنامه قرار دارد. نسخه‌های انتشار به‌صورت رایگان توسط
+[SignPath Foundation](https://signpath.org/) امضای دیجیتال می‌شوند
+(نام ناشر «SignPath Foundation» نمایش داده می‌شود)؛ راهنما در
+[SIGNING.md](SIGNING.md) است. تا فعال شدن امضا، ممکن است ویندوز
+(SmartScreen) در اجرای اول هشدار بدهد: روی **More info** و بعد
+**Run anyway** کلیک کنید.
+
+### نصب و اجرا (از سورس)
 
 پیش‌نیاز: پایتون ۳٫۱۰ یا جدیدتر و فایل اجرایی Stockfish.
 
@@ -161,18 +192,18 @@ python -m unittest discover -s tests -v
 
 ### اعتبار و مجوز
 
+کد خود این پروژه تحت [مجوز MIT](LICENSE) منتشر شده است
+(کپی‌رایت © 2026 Gelon).
+
 تحلیل شطرنج با موتور متن‌باز [Stockfish](https://stockfishchess.org/)
 انجام می‌شود که تحت مجوز
 [GNU GPL نسخه ۳](https://www.gnu.org/licenses/gpl-3.0.html) منتشر شده
-است و سورس آن از پروژه Stockfish در دسترس است. اگر فایل اجرایی
-Stockfish را همراه این برنامه توزیع می‌کنید، باید شرایط GPL (از جمله
-ارائه سورس متناظر Stockfish) را رعایت کنید.
-
-> **مجوز کد خود این پروژه را صاحب پروژه باید انتخاب کند.** هنوز فایل
-> مجوزی اضافه نشده است؛ پیش از انتشار یکی اضافه کنید (مثلاً MIT یا
-> GPL-3.0). توجه کنید که python-chess هم تحت GPL-3.0 است و روی نحوه
-> مجوزدهی توزیع ترکیبی اثر می‌گذارد؛ پیش از انتخاب، شرایط آن را بررسی
-> کنید.
+است و سورس آن از پروژه Stockfish در دسترس است. کتابخانه
+[python-chess](https://github.com/niklasf/python-chess) هم تحت مجوز GPL
+است. این اجزا مجوز خودشان را حفظ می‌کنند و مجوز MIT بالا فقط کد این
+پروژه را پوشش می‌دهد. اگر نسخه اجرایی مستقل (که Stockfish و
+python-chess داخلش قرار دارند) را توزیع می‌کنید، باید تعهدات GPL آن
+اجزا، از جمله ارائه متن مجوز و سورس متناظرشان، را رعایت کنید.
 
 مشخصات سازنده، گیت‌هاب، تلگرام و لینک حمایت مالی در یک جای واحد —
 `ui/app_config.py` — قرار می‌گیرد و در صفحه «درباره ما» نمایش داده

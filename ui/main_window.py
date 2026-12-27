@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QThread, Signal, QTimer, QSettings, QUrl
 from PySide6.QtGui import QColor, QIcon, QPixmap, QDesktopServices
 
+from app_paths import resource_dir, writable_dir
 from chesscom_downloader import (
     get_archives,
     download_month,
@@ -71,7 +72,7 @@ logger = logging.getLogger(__name__)
 
 # Move-quality PNG icons, used on the board badge, in the move lists and
 # in the report.  Great has its own blue Great.png, distinct from Excellent.
-IMAGE_DIR = Path(__file__).resolve().parent.parent / "image"
+IMAGE_DIR = resource_dir() / "image"
 # Official logo: two-tone geometric knight chosen by Mahdi
 # (concept 3).  logo.ico is the multi-size Windows icon.
 LOGO_PNG = IMAGE_DIR / "logo.png"
@@ -3628,7 +3629,12 @@ class MainWindow(QMainWindow):
 
 def _setup_logging():
     """Log errors with tracebacks to chess_analyzer.log next to the app."""
-    log_path = Path(__file__).resolve().parent.parent / "chess_analyzer.log"
+    log_dir = writable_dir()
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    log_path = log_dir / "chess_analyzer.log"
     handlers = [logging.StreamHandler()]
     try:
         handlers.append(logging.FileHandler(log_path, encoding="utf-8"))

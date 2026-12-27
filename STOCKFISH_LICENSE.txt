@@ -1,0 +1,18 @@
+Stockfish is free software licensed under the GNU General Public
+License version 3 (GPLv3).
+
+This application bundles an unmodified official Stockfish 17.1 binary
+for chess analysis. The full GPLv3 license text is included in the
+release package (this file is replaced with Stockfish's official
+Copying.txt during the automated Windows build) and is also available
+at https://www.gnu.org/licenses/gpl-3.0.html
+
+Stockfish source code (corresponding source for the bundled binary):
+https://github.com/official-stockfish/Stockfish/releases/tag/sf_17.1
+https://stockfishchess.org/download/
+
+Stockfish is developed by the Stockfish developers; see
+https://stockfishchess.org/ for credits. This program is distributed
+in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for details.
