@@ -41,7 +41,7 @@ jobs:
           # Full GPLv3 text shipped with Stockfish -> bundled + artifact
           $copying = Get-ChildItem stockfish_dl -Recurse -Filter Copying.txt | Select-Object -First 1
           if ($copying) { Copy-Item $copying.FullName STOCKFISH_LICENSE.txt -Force }
-          & engine/stockfish/stockfish.exe bench 16 1 1 depth 2>&1 | Select-Object -First 3
+          "uci`nquit" | & engine/stockfish/stockfish.exe | Select-Object -First 3
 
       - name: Run tests
         env:
