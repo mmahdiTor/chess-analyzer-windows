@@ -260,7 +260,7 @@ class DiskPositionCacheTest(unittest.TestCase):
         import tempfile
         from ui.analysis_logic import DiskPositionCache
         self.DiskPositionCache = DiskPositionCache
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.path = Path(self.tmp.name) / "cache.sqlite3"
 
     def tearDown(self):

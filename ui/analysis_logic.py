@@ -560,6 +560,7 @@ class DiskPositionCache(PositionCache):
 
     # -- storage -----------------------------------------------------
     def _open(self):
+        conn = None
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             conn = sqlite3.connect(str(self.path), check_same_thread=False,
@@ -577,6 +578,13 @@ class DiskPositionCache(PositionCache):
             conn.commit()
             self._conn = conn
         except Exception:
+            # Close the failed connection first: on Windows an open
+            # sqlite handle locks the file and blocks moving it aside.
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
             # Corrupt/unwritable cache file: move it aside once and retry.
             try:
                 if self.path.exists():
