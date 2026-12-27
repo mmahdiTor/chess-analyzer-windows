@@ -204,6 +204,41 @@ class LanguageAndLayoutGuiTests(unittest.TestCase):
         self.assertEqual(window.move_quality_label.text(), "Blunder ??")
         self.assertEqual(window.played_move_value.text(), "Bb3")
 
+    def test_flip_button_label_state_and_language(self):
+        window = self.make_window()
+        window.set_language("fa", persist=False)
+        self.app.processEvents()
+        # White view: label names the side to switch to; circular
+        # button visible only on the top (Black) card, above board.
+        self.assertFalse(window.board_flipped)
+        self.assertTrue(window.flip_labels)
+        self.assertEqual({label.text() for label in window.flip_labels},
+                         {"تغییر دید سیاه"})
+        self.assertTrue(all(
+            button.width() == button.height() == 40
+            for button in window.flip_circle_buttons))
+        review_top = window.player_widgets["review"]["black"]
+        review_bottom = window.player_widgets["review"]["white"]
+        self.assertFalse(review_top["flip_control"].isHidden())
+        self.assertTrue(review_bottom["flip_control"].isHidden())
+        # Flip: label and top-card control swap immediately.
+        window.toggle_board_orientation()
+        self.app.processEvents()
+        self.assertTrue(window.board_flipped)
+        self.assertEqual({label.text() for label in window.flip_labels},
+                         {"تغییر دید سفید"})
+        self.assertFalse(review_bottom["flip_control"].isHidden())
+        self.assertTrue(review_top["flip_control"].isHidden())
+        # Live language switch updates the dynamic label.
+        window.set_language("en", persist=False)
+        self.app.processEvents()
+        self.assertEqual({label.text() for label in window.flip_labels},
+                         {"View as White"})
+        window.toggle_board_orientation()
+        self.app.processEvents()
+        self.assertEqual({label.text() for label in window.flip_labels},
+                         {"View as Black"})
+
 
 if __name__ == "__main__":
     unittest.main()

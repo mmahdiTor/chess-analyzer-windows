@@ -378,6 +378,8 @@ class MainWindow(QMainWindow):
         self.move_reviews = []
         self.selected_analysis_depth = 12
         self.board_flipped = False
+        self.flip_labels = []
+        self.flip_circle_buttons = []
         self.player_widgets = {
             "overview": {},
             "review": {},
@@ -552,12 +554,42 @@ class MainWindow(QMainWindow):
         self.depth_combo.blockSignals(False)
 
     def _refresh_flip_buttons(self):
+        # Dynamic label: name the side you will switch TO.
         text = self.t("flip_to_white" if self.board_flipped
                       else "flip_to_black")
-        for button in (getattr(self, "overview_flip_button", None),
-                       getattr(self, "review_flip_button", None)):
-            if button is not None:
-                button.setText(text)
+        for label in getattr(self, "flip_labels", []):
+            label.setText(text)
+        for button in getattr(self, "flip_circle_buttons", []):
+            button.setToolTip(text)
+
+    def _make_flip_control(self):
+        """Circular flip button + dynamic label (approved v5 design).
+
+        Lives centered in the top player-card row above the board;
+        dark gray (not green), white circular-arrow icon.
+        """
+        container = QWidget()
+        container.setStyleSheet("background: transparent;")
+        container.setFixedHeight(42)
+        row = QHBoxLayout(container)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        button = QPushButton("⟳")
+        button.setObjectName("flipCircle")
+        button.setFixedSize(40, 40)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(self.toggle_board_orientation)
+        label = QLabel()
+        label.setObjectName("flipLabel")
+        label.setFixedWidth(118)
+        label.setAlignment(Qt.AlignmentFlag.AlignVCenter |
+                           Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(button)
+        row.addWidget(label)
+        self.flip_circle_buttons.append(button)
+        self.flip_labels.append(label)
+        self._refresh_flip_buttons()
+        return container
 
     def setup_style(self):
         # Approved v2 mockup palette (draw_mockups.py):
@@ -669,6 +701,17 @@ class MainWindow(QMainWindow):
             QPushButton#quiet {
                 background-color: #26241F; border: 1px solid #33312A;
                 font-size: 13px; padding: 7px 10px;
+            }
+            QPushButton#flipCircle {
+                background-color: #33312A; color: #FFFFFF;
+                border: 1px solid #4A473E; border-radius: 20px;
+                font-size: 21px; padding: 0px;
+            }
+            QPushButton#flipCircle:hover {
+                background-color: #403E35; border-color: #5A564A;
+            }
+            QLabel#flipLabel {
+                color: #ECE9E2; font-size: 13px; font-weight: 600;
             }
             QPushButton#navButton {
                 background-color: transparent; color: #C9C4B8;
@@ -1528,11 +1571,6 @@ class MainWindow(QMainWindow):
         self.report_title.setObjectName("heroTitle")
         self.report_title.setFixedHeight(38)
         title_row.addWidget(self.report_title, 1)
-        self.overview_flip_button = QPushButton()
-        self.overview_flip_button.setObjectName("quiet")
-        self.overview_flip_button.clicked.connect(
-            self.toggle_board_orientation)
-        title_row.addWidget(self.overview_flip_button)
         self.header_cancel_button = QPushButton()
         self.header_cancel_button.setObjectName("quiet")
         self.bind_text(self.header_cancel_button, "cancel_analysis")
@@ -1924,13 +1962,8 @@ class MainWindow(QMainWindow):
         self.bind_text(self.return_mainline_button, "return_mainline")
         self.return_mainline_button.clicked.connect(
             lambda: self.go_to_position(self.current_position))
-        self.review_flip_button = QPushButton()
-        self.review_flip_button.setObjectName("quiet")
-        self.review_flip_button.clicked.connect(
-            self.toggle_board_orientation)
         variation_buttons.addWidget(self.variation_back_button, 1)
         variation_buttons.addWidget(self.return_mainline_button, 1)
-        variation_buttons.addWidget(self.review_flip_button, 1)
         info.addLayout(variation_buttons)
 
         # Single-position depth (separate from full-game analysis)
@@ -2047,11 +2080,19 @@ class MainWindow(QMainWindow):
         result.setFixedHeight(30)
         layout.addWidget(avatar)
         layout.addLayout(details, 1)
+        # Flip control centered above the board: present in both
+        # cards, shown only on whichever card is on top.
+        flip_control = self._make_flip_control()
+        layout.addWidget(flip_control)
+        layout.addStretch(1)
         layout.addWidget(result)
         self.player_widgets[view][color] = {
             "card": card, "avatar": avatar, "name": name,
             "meta": meta, "result": result, "captured": captured,
+            "flip_control": flip_control,
         }
+        # Initially Black is on top (White view).
+        flip_control.setVisible(color == "black")
         return card
 
     def _update_captured_pieces(self, board):
@@ -2192,6 +2233,15 @@ class MainWindow(QMainWindow):
             # Board column is [top card, board row, (nav), bottom card].
             layout.insertWidget(0, top_card)
             layout.addWidget(bottom_card)
+            # Flip control only on the top card, above the board.
+            top_widgets = white_widgets if self.board_flipped \
+                else black_widgets
+            bottom_widgets = black_widgets if self.board_flipped \
+                else white_widgets
+            if "flip_control" in top_widgets:
+                top_widgets["flip_control"].setVisible(True)
+            if "flip_control" in bottom_widgets:
+                bottom_widgets["flip_control"].setVisible(False)
 
     def settings_page(self):
         page = QWidget()
