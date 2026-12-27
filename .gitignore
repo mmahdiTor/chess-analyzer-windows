@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Build / packaging
+build/
+dist/
+*.exe
+*.spec
+
+# App runtime data
+chess_analyzer.log
+*.log
+data/
+games/
+*.pgn
+position_cache.sqlite3
+*.sqlite3
+engine_analysis.csv
+positions.csv
+
+# Stockfish binary (download separately; see README)
+engine/stockfish/*
+!engine/stockfish/PUT_STOCKFISH_HERE.txt
+
+# Secrets / local config
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

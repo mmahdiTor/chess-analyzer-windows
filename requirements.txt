@@ -1,0 +1,9 @@
+# Chess Analyzer dependencies
+# Version ranges are intentionally compatible ranges, not exact pins:
+# they were not verified against one specific release set, so install
+# and run the app/tests once after installing.
+PySide6>=6.5,<7
+python-chess>=1.10,<2
+requests>=2.31,<3
+# Physical-core detection for Stockfish thread tuning
+psutil>=5.9,<8

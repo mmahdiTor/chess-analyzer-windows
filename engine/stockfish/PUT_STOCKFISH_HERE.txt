@@ -1,0 +1,2 @@
+Put the Stockfish executable (stockfish.exe on Windows) in this folder.
+فایل اجرایی Stockfish را در همین پوشه قرار بده.
